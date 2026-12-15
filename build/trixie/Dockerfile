@@ -59,3 +59,14 @@ RUN mkdir -p /tools \
   && unzip -q /tmp/sbt.zip -d /tools \
   && rm -rf /tmp/sbt.zip /tools/sbt/lib/local-preloaded \
   && test -x /tools/sbt/bin/sbt
+
+# GCC 14 (Debian 13) turns implicit function declarations, int conversions and
+# incompatible pointer types into errors; GCC 13 on noble only warns. Several C
+# sources BigBlueButton builds (mkclean, FreeSWITCH and its libraries) still rely
+# on that. -fpermissive brings the GCC 13 behaviour back for every C build here.
+RUN for c in gcc cc x86_64-linux-gnu-gcc; do \
+      printf '#!/bin/sh\nexec /usr/bin/%s -fpermissive "$@"\n' "$c" > /usr/local/bin/$c; \
+      chmod 0755 /usr/local/bin/$c; \
+    done \
+  && echo 'int main(void){return f();} int f(void){return 0;}' > /tmp/t.c \
+  && gcc -o /tmp/t /tmp/t.c && rm -f /tmp/t /tmp/t.c
