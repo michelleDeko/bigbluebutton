@@ -28,7 +28,13 @@ done
 HASURA_DIR=hasura-graphql-engine
 HASURA_RELEASE=$(cat "$HASURA_DIR/RELEASE")
 ARCH=$(dpkg --print-architecture)
-install -m 0755 "$HASURA_DIR/hasura-graphql-engine-$DISTRO-$ARCH" staging/usr/bin/hasura-graphql-engine
+# The fork publishes engine builds for jammy and noble only. The noble build links the
+# same sonames Debian 13 ships (libpq5, libssl3, libgmp10, libodbc2, ...), so trixie uses it.
+HASURA_DISTRO=$DISTRO
+if [ ! -f "$HASURA_DIR/hasura-graphql-engine-$HASURA_DISTRO-$ARCH" ]; then
+  HASURA_DISTRO=noble
+fi
+install -m 0755 "$HASURA_DIR/hasura-graphql-engine-$HASURA_DISTRO-$ARCH" staging/usr/bin/hasura-graphql-engine
 install -m 0755 "$HASURA_DIR/hasura-cli-linux-$ARCH" staging/usr/bin/hasura
 staging/usr/bin/hasura version --skip-update-check
 
@@ -44,7 +50,10 @@ install -Dm0644 copyright staging/usr/share/doc/bbb-graphql-server/copyright
 install -Dm0644 "$HASURA_DIR/hasura-licenses.txt" staging/usr/share/bbb-graphql-server/hasura-licenses.txt
 
 #Copy BBB configs for Postgres
-POSTGRES_MAJOR_VERSION=16
+case "$DISTRO" in
+  trixie) POSTGRES_MAJOR_VERSION=17 ;;
+  *)      POSTGRES_MAJOR_VERSION=16 ;;
+esac
 mkdir -p staging/etc/postgresql/$POSTGRES_MAJOR_VERSION/main/conf.d
 cp bbb-pg.conf staging/etc/postgresql/$POSTGRES_MAJOR_VERSION/main/conf.d
 chmod 644 staging/etc/postgresql/$POSTGRES_MAJOR_VERSION/main/conf.d/bbb-pg.conf

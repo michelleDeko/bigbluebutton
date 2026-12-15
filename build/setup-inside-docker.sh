@@ -33,20 +33,20 @@ export SBT_OPTS="${SBT_OPTS:+$SBT_OPTS }-Dsbt.override.build.repos=true"
 VERSION_NUMBER="$(cat "$SOURCE/bigbluebutton-config/bigbluebutton-release" | cut -d '=' -f2 | cut -d "-" -f1)"
 # this contains stuff like alpha4 etc
 VERSION_ADDON="$(cat "$SOURCE/bigbluebutton-config/bigbluebutton-release" | cut -d '=' -f2 | cut -s -d "-" -f2)"
-BUILD_NUMBER=${BUILD_NUMBER:=1}
-EPOCH=${EPOCH:=2}
+BUILD_NUMBER=${BUILD_NUMBER:-1}
+EPOCH=${EPOCH:-2}
 
 if [[ $BUILD_TYPE == 'release' ]]; then
     # release build package version will be something like
     # 2:2.3.0-1 for epoch 2, BBB Version 2.3.0 and build number 1
-    VERSION="${VERSION_NUMBER}"
+    VERSION="${VERSION_NUMBER}${VERSION_SUFFIX:-}"
 else
     # devel builds
     # 2:2.3.0~alpha4+20210729T022518-git.abcdef
     VERSION="${VERSION_NUMBER}${VERSION_ADDON:+~${VERSION_ADDON}}+${COMMIT_DATE}-git.${GIT_REV}"
 fi
 
-DISTRO=noble
+DISTRO="${DISTRO:-noble}"
 CACHE_DIR="/root/"
 mkdir -p "$CACHE_DIR"
 

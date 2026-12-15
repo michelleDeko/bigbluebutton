@@ -13,7 +13,22 @@ cd ..
 
 mkdir -p artifacts
 
-DOCKER_IMAGE=$(python3 -c 'import yaml; print(yaml.load(open("./.gitlab-ci.yml"), Loader=yaml.SafeLoader)["default"]["image"])')
+# DISTRO selects the target release (noble or trixie). BBB_BUILD_IMAGE overrides the
+# build image; for trixie it defaults to the image built from build/trixie/Dockerfile.
+DISTRO="${DISTRO:-noble}"
+if [ -n "$BBB_BUILD_IMAGE" ]; then
+    DOCKER_IMAGE="$BBB_BUILD_IMAGE"
+elif [ "$DISTRO" = "trixie" ]; then
+    DOCKER_IMAGE="bbb-build-trixie:latest"
+else
+    DOCKER_IMAGE=$(python3 -c 'import yaml; print(yaml.load(open("./.gitlab-ci.yml"), Loader=yaml.SafeLoader)["default"]["image"])')
+fi
+
+# sudo only when not already root (Debian servers often have no sudo at all)
+SUDO=""
+if [ "$(id -u)" != 0 ]; then
+    SUDO=sudo
+fi
 
 LOCAL_BUILD=1
 if [ "$LOCAL_BUILD" != 1 ] ; then
@@ -45,14 +60,14 @@ rm $DOCKER_CONTAINER_ID_FILE
 
 kill_docker() {
    if [[ -r $DOCKER_CONTAINER_ID_FILE ]]; then
-      sudo docker rm -f $(cat $DOCKER_CONTAINER_ID_FILE)
+      $SUDO docker rm -f $(cat $DOCKER_CONTAINER_ID_FILE)
    fi
    tput cnorm
    exit 1
 }
 
 trap 'kill_docker' SIGINT SIGTERM
-trap 'sudo rm -f "$DOCKER_CONTAINER_ID_FILE"' EXIT
+trap '$SUDO rm -f "$DOCKER_CONTAINER_ID_FILE"' EXIT
 
 # Try to pull Docker Image 5 times (to bypass "toomanyrequests: You have reached your pull rate limit." error)
 retry_count=0
@@ -60,7 +75,10 @@ max_retries=5
 retry_wait=300  # wait time in seconds (5 minutes)
 
 while [[ $retry_count -lt $max_retries ]]; do
-    if sudo docker pull "$DOCKER_IMAGE" || false; then
+    if $SUDO docker image inspect "$DOCKER_IMAGE" >/dev/null 2>&1 && [[ "$DOCKER_IMAGE" != */* ]]; then
+        echo "Using local Docker image $DOCKER_IMAGE."
+        break
+    elif $SUDO docker pull "$DOCKER_IMAGE" || false; then
         echo "Docker image pulled successfully."
         break
     else
@@ -78,8 +96,10 @@ done
 
 
 # -v "$CACHE_DIR/dev":/root/dev
-sudo docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE \
+$SUDO docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE \
         --env GIT_REV=$GIT_REV --env COMMIT_DATE=$COMMIT_DATE --env LOCAL_BUILD=$LOCAL_BUILD \
+        --env DISTRO=$DISTRO --env BUILD_TYPE=$BUILD_TYPE --env BUILD_NUMBER=$BUILD_NUMBER \
+        --env VERSION_SUFFIX=$VERSION_SUFFIX --env DEBS_DIR=$DEBS_DIR \
         --mount type=bind,src="$PWD",dst=/mnt \
         --mount type=bind,src="${PWD}/artifacts,dst=/artifacts" \
         -t "$DOCKER_IMAGE" /mnt/build/setup-inside-docker.sh "$PACKAGE_TO_BUILD"
@@ -90,7 +110,7 @@ sudo docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE \
 #        -v "$CACHE_DIR/$DISTRO/.m2:/root/.m2" \
 #        -v "$TMP/$TARGET:$TMP/$TARGET"  \
 
-sudo docker start --attach $(sudo cat $DOCKER_CONTAINER_ID_FILE) < /dev/null
-sudo docker kill $(sudo cat $DOCKER_CONTAINER_ID_FILE) 2> /dev/null && exit 1
+$SUDO docker start --attach $($SUDO cat $DOCKER_CONTAINER_ID_FILE) < /dev/null
+$SUDO docker kill $($SUDO cat $DOCKER_CONTAINER_ID_FILE) 2> /dev/null && exit 1
 
 find artifacts

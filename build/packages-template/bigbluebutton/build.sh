@@ -32,6 +32,11 @@ bbb-web
 bbb-webrtc-sfu
 bbb-webrtc-recorder"
 
+# Debian 13: presentation conversion uses the native LibreOffice package instead of Docker
+if [ "$DISTRO" = "trixie" ]; then
+  PKGS="${PKGS/bbb-libreoffice-docker/bbb-libreoffice-native}"
+fi
+
 DEPENDENCIES=$(
   for PKG in $PKGS; do
     PKG_VERSION=""

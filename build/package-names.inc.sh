@@ -16,6 +16,7 @@ DEBNAME_TO_SOURCEDIR[bbb-graphql-server]="bbb-graphql-server hasura-graphql-engi
 DEBNAME_TO_SOURCEDIR[bbb-html5]="bigbluebutton-html5"
 DEBNAME_TO_SOURCEDIR[bbb-learning-dashboard]="bbb-learning-dashboard"
 DEBNAME_TO_SOURCEDIR[bbb-libreoffice-docker]="bbb-libreoffice"
+DEBNAME_TO_SOURCEDIR[bbb-libreoffice-native]="bbb-libreoffice"
 DEBNAME_TO_SOURCEDIR[bbb-livekit]="bbb-livekit"
 DEBNAME_TO_SOURCEDIR[bbb-mkclean]="do_not_copy_anything"
 DEBNAME_TO_SOURCEDIR[bbb-playback]="bbb-playback"
@@ -32,6 +33,7 @@ DEBNAME_TO_SOURCEDIR[bbb-webrtc-sfu]="bbb-webrtc-sfu"
 DEBNAME_TO_SOURCEDIR[bbb-webrtc-recorder]="bbb-webrtc-recorder"
 DEBNAME_TO_SOURCEDIR[bbb-transcription-controller]="bbb-transcription-controller"
 DEBNAME_TO_SOURCEDIR[bbb-yq-go]="do_not_copy_anything"
+DEBNAME_TO_SOURCEDIR[bbb-wkhtmltopdf]="do_not_copy_anything"
 DEBNAME_TO_SOURCEDIR[bigbluebutton]="do_not_copy_anything"
 
 export DEBNAME_TO_SOURCEDIR

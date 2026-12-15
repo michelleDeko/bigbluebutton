@@ -11,9 +11,12 @@ case "$1" in
       sed -i "s/require 'recordandplayback\/webrtc_deskshare_archiver/#require 'recordandplayback\/webrtc_deskshare_archiver/g" /usr/local/bigbluebutton/core/lib/recordandplayback.rb
     fi
 
-  if [ -f /etc/ImageMagick-6/policy.xml ]; then
-    sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="write" pattern="PDF" \/>/g' /etc/ImageMagick-6/policy.xml
-  fi
+  # ImageMagick 6 on Ubuntu, ImageMagick 7 on Debian 13
+  for IM_POLICY in /etc/ImageMagick-6/policy.xml /etc/ImageMagick-7/policy.xml; do
+    if [ -f "$IM_POLICY" ]; then
+      sed -i 's/<policy domain="coder" rights="none" pattern="PDF" \/>/<policy domain="coder" rights="write" pattern="PDF" \/>/g' "$IM_POLICY"
+    fi
+  done
 
     # The host of bbb-web as it runs: the serverURL in /etc/bigbluebutton/bbb-web.properties
     # (written by bbb-conf --setip) wins over the shipped default. bigbluebutton.yml is replaced
