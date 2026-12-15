@@ -100,6 +100,7 @@ $SUDO docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE \
         --env GIT_REV=$GIT_REV --env COMMIT_DATE=$COMMIT_DATE --env LOCAL_BUILD=$LOCAL_BUILD \
         --env DISTRO=$DISTRO --env BUILD_TYPE=$BUILD_TYPE --env BUILD_NUMBER=$BUILD_NUMBER \
         --env VERSION_SUFFIX=$VERSION_SUFFIX --env DEBS_DIR=$DEBS_DIR \
+        --env NODE_OPTIONS="$NODE_OPTIONS" \
         --mount type=bind,src="$PWD",dst=/mnt \
         --mount type=bind,src="${PWD}/artifacts,dst=/artifacts" \
         -t "$DOCKER_IMAGE" /mnt/build/setup-inside-docker.sh "$PACKAGE_TO_BUILD"

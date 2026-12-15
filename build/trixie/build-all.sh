@@ -18,6 +18,9 @@
 #   REPO_GPG_KEY       GPG key id to sign the repository with (optional; unsigned otherwise)
 #   SKIP_IMAGE_BUILD   1 to reuse an existing bbb-build-trixie image
 #   KEEP_GOING         0 to stop at the first failed package (default 1: build the rest)
+#   NODE_HEAP_MB       V8 heap for the Node.js builds (default 4096). Node sizes its heap
+#                      from the machine's memory; on 4 GB the webpack build of bbb-html5
+#                      runs out at ~1.9 GB. Swap has to cover what RAM does not.
 
 set -u
 cd "$(dirname "$0")/../.."
@@ -28,6 +31,7 @@ export BUILD_TYPE=release
 export BUILD_NUMBER="${BUILD_NUMBER:-1}"
 export VERSION_SUFFIX="${VERSION_SUFFIX-+deb13}"
 KEEP_GOING="${KEEP_GOING:-1}"
+export NODE_OPTIONS="${NODE_OPTIONS:---max-old-space-size=${NODE_HEAP_MB:-4096}}"
 
 # Build order: dependencies of the meta package first, bigbluebutton last (it reads
 # the versions of the other .debs from artifacts/).
