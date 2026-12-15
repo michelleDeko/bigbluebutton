@@ -24,6 +24,21 @@ Output:
 `REPO_GPG_KEY=<key id>` signs the repository. Without it the repository is
 unsigned and has to be added with `[trusted=yes]`.
 
+On a shared build machine, `BBB_BUILD_DOCKER_OPTS="--cpuset-cpus=32-47 --cpu-shares=256"`
+keeps the build to 16 cores at low priority.
+
+### Publish to a Forgejo (or Gitea) package registry
+
+```bash
+echo '<token with write:package>' > .forgejo-token && chmod 600 .forgejo-token   # git ignores it
+FORGEJO_URL=https://forgejo.example.org FORGEJO_OWNER=<user or org> build/trixie/publish-forgejo.sh
+```
+
+Forgejo signs the repository itself. Servers use
+`deb [signed-by=…] <FORGEJO_URL>/api/packages/<owner>/debian bigbluebutton-trixie main`
+with the key from `<FORGEJO_URL>/api/packages/<owner>/debian/repository.key`.
+Versions that are already in the registry are skipped.
+
 The build image (`build/trixie/Dockerfile`) is `debian:trixie` with the
 toolchain of the upstream noble image: Node.js 24, Go, sbt, OpenJDK 21 and fpm.
 

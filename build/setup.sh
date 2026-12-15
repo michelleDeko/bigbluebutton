@@ -96,7 +96,11 @@ done
 
 
 # -v "$CACHE_DIR/dev":/root/dev
-$SUDO docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE \
+# BBB_BUILD_DOCKER_OPTS: extra options for the build container, e.g. to keep a
+# shared machine responsive: "--cpuset-cpus=32-47 --cpu-shares=256"
+# (with --cpuset-cpus, nproc and so make -j inside the container follow the limit)
+# shellcheck disable=SC2086
+$SUDO docker create --rm --cidfile $DOCKER_CONTAINER_ID_FILE $BBB_BUILD_DOCKER_OPTS \
         --env GIT_REV=$GIT_REV --env COMMIT_DATE=$COMMIT_DATE --env LOCAL_BUILD=$LOCAL_BUILD \
         --env DISTRO=$DISTRO --env BUILD_TYPE=$BUILD_TYPE --env BUILD_NUMBER=$BUILD_NUMBER \
         --env VERSION_SUFFIX=$VERSION_SUFFIX --env DEBS_DIR=$DEBS_DIR \

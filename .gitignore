@@ -29,3 +29,5 @@ hasura-graphql-engine.tmp
 bbb-graphql-actions-adapter-server/
 bigbluebutton-html5/public/locales/index.json
 node_modules
+# token of build/trixie/publish-forgejo.sh
+.forgejo-token

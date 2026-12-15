@@ -18,6 +18,8 @@
 #   REPO_GPG_KEY       GPG key id to sign the repository with (optional; unsigned otherwise)
 #   SKIP_IMAGE_BUILD   1 to reuse an existing bbb-build-trixie image
 #   KEEP_GOING         0 to stop at the first failed package (default 1: build the rest)
+#   BBB_BUILD_DOCKER_OPTS  extra docker options for the build containers, e.g.
+#                      "--cpuset-cpus=32-47 --cpu-shares=256" on a shared machine
 #   NODE_HEAP_MB       V8 heap for the Node.js builds (default 4096). Node sizes its heap
 #                      from the machine's memory; on 4 GB the webpack build of bbb-html5
 #                      runs out at ~1.9 GB. Swap has to cover what RAM does not.
