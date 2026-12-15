@@ -3,7 +3,8 @@
 if [ -f /etc/redhat-release ]; then
   DISTRIB_ID=centos
 else
-  . /etc/lsb-release    # Get value for DISTRIB_ID
+  # Debian has no /etc/lsb-release
+  [ ! -f /etc/lsb-release ] || . /etc/lsb-release    # Get value for DISTRIB_ID
 fi
 
 

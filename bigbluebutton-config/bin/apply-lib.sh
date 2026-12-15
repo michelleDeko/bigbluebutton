@@ -26,6 +26,16 @@ if [ -z "$IP" ]; then
   read -r IP _ <<< "$(hostname -I)"
 fi
 
+# On hosts with more than one IPv4 address, /etc/bigbluebutton/server-ip pins the
+# address BigBlueButton uses (FreeSWITCH, webrtc-sfu, nginx server_name, ...)
+# instead of the first address of the default route's interface.
+if [ -s /etc/bigbluebutton/server-ip ]; then
+  _pinned_ip=$(grep -m1 -oE '^[0-9]{1,3}(\.[0-9]{1,3}){3}' /etc/bigbluebutton/server-ip || true)
+  if [ -n "$_pinned_ip" ]; then
+    IP=$_pinned_ip
+  fi
+fi
+
 if [ -f /usr/share/bbb-web/WEB-INF/classes/bigbluebutton.properties ]; then
   SERVLET_DIR=/usr/share/bbb-web
 fi

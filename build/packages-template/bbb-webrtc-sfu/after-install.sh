@@ -1,6 +1,7 @@
 #!/bin/bash -ex
 
-source /etc/lsb-release
+# Debian has no /etc/lsb-release
+[ ! -f /etc/lsb-release ] || source /etc/lsb-release
 
 case "$1" in
   configure|upgrade|1|2)
