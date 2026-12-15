@@ -16,12 +16,15 @@ WK_DEB="wkhtmltox_${WK_VERSION}.bookworm_amd64.deb"
 rm -rf staging extracted
 mkdir -p staging/usr/bin staging/usr/share/doc/bbb-wkhtmltopdf
 
-if [ ! -f "$WK_DEB" ]; then
-  curl -fsSL --retry 5 -o "$WK_DEB" "https://github.com/wkhtmltopdf/packaging/releases/download/${WK_VERSION}/${WK_DEB}"
+# downloaded into a subdirectory: setup-inside-docker.sh publishes every *.deb of
+# the build directory, and the upstream package must not end up in the repository
+mkdir -p download
+if [ ! -f "download/$WK_DEB" ]; then
+  curl -fsSL --retry 5 -o "download/$WK_DEB" "https://github.com/wkhtmltopdf/packaging/releases/download/${WK_VERSION}/${WK_DEB}"
 fi
-sha256sum -c wkhtmltox.sha256sum
+(cd download && sha256sum -c ../wkhtmltox.sha256sum)
 
-dpkg-deb -x "$WK_DEB" extracted
+dpkg-deb -x "download/$WK_DEB" extracted
 install -m 0755 extracted/usr/local/bin/wkhtmltopdf staging/usr/bin/wkhtmltopdf
 install -m 0755 extracted/usr/local/bin/wkhtmltoimage staging/usr/bin/wkhtmltoimage
 cat > staging/usr/share/doc/bbb-wkhtmltopdf/copyright <<'HERE'
