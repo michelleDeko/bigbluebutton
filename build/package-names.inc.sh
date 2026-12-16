@@ -34,6 +34,8 @@ DEBNAME_TO_SOURCEDIR[bbb-webrtc-recorder]="bbb-webrtc-recorder"
 DEBNAME_TO_SOURCEDIR[bbb-transcription-controller]="bbb-transcription-controller"
 DEBNAME_TO_SOURCEDIR[bbb-yq-go]="do_not_copy_anything"
 DEBNAME_TO_SOURCEDIR[bbb-wkhtmltopdf]="do_not_copy_anything"
+DEBNAME_TO_SOURCEDIR[python3-perfect-freehand]="do_not_copy_anything"
+DEBNAME_TO_SOURCEDIR[bbb-presentation-video]="do_not_copy_anything"
 DEBNAME_TO_SOURCEDIR[bigbluebutton]="do_not_copy_anything"
 
 export DEBNAME_TO_SOURCEDIR

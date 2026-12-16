@@ -53,6 +53,9 @@ bbb-playback-presentation-legacy
 bbb-playback-notes
 bbb-playback-podcast
 bbb-playback-screenshare
+python3-perfect-freehand
+bbb-presentation-video
+bbb-playback-video
 bbb-libreoffice-native
 bbb-graphql-server
 bbb-graphql-middleware

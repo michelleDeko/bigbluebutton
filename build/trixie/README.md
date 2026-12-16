@@ -76,6 +76,16 @@ default route's interface.
 | `bbb-freeswitch-core` | `freeswitch.service.trixie` (same unit) |
 | `bbb-conf`, maintainer scripts | Work without `/etc/lsb-release`; `/etc/bigbluebutton/server-ip` pins the server address |
 | `bigbluebutton` | Depends on `bbb-libreoffice-native` instead of `bbb-libreoffice-docker` |
+| `bbb-presentation-video`, `python3-perfect-freehand` | Upstream only publishes builds for Ubuntu 22.04. `build/build-python-deb.sh` builds both from the upstream tags (pinned by commit) with their own `debian/` directory. Their versions follow upstream, e.g. `5.1.0~rc5+deb13` |
 
-Not built for trixie: `bbb-playback-video`, which needs `bbb-presentation-video`
-(upstream ships it only as Ubuntu 22.04 packages).
+With these, every package of `ubuntu.bigbluebutton.org/noble-400` has a Debian 13
+counterpart; only `bbb-libreoffice-docker` is replaced instead of rebuilt.
+
+### Video recordings
+
+`apt install bbb-playback-video` adds the `video` recording format (one MP4 per
+recording). As upstream, installing it does not switch it on: add
+`process:video` and `publish:video` to `steps:` in
+`/etc/bigbluebutton/recording/recording.yml` (see "Enable additional recording
+formats" in `docs/docs/administration/customize.md`) and restart
+`bbb-rap-resque-worker`.
